@@ -1,200 +1,454 @@
-# NYC Yellow Taxi: Big Data V's with Apache Spark
+# NYC Yellow Taxi | Big Data Analytics with PySpark
 
-**Course group project · Python 3.10 · Apache Spark 3.5.3 · Windows master–worker cluster**
+**An End-to-End Data Engineering & Analytics Portfolio Project**
 
-> **Research question:** When and where are New York City yellow taxis most in demand, and how clean is the underlying trip data?
+**Technologies:** Python 3.10 · Apache Spark 3.5.3 · PySpark · Spark DataFrames · Pandas · Matplotlib
 
-A small, reproducible **end-to-end PySpark project**: download official open data, validate records, join Parquet and CSV datasets, compute hourly / weekday / zone trends, visualize results, and demonstrate that workers in a standalone Spark cluster execute distributed tasks.
+**Execution Environment:** Windows · Apache Spark Local Mode (`local[2]`)
 
-The project is designed to **succeed locally first** and then run unchanged with the group's Spark master and worker computers. The code is real, not a slide mockup. **Do not claim measured findings until you run it on the actual TLC files.**
+---
 
-## Project architecture
+## 1. Project Overview
+
+This project presents an end-to-end Big Data analytics pipeline using official New York City Yellow Taxi trip records from January to March 2024.
+
+The objective is to demonstrate how Apache Spark can efficiently process millions of records, evaluate data quality, combine multiple datasets, and extract meaningful insights about taxi demand and fares.
+
+**Research Question:**
+
+*When and where is NYC Yellow Taxi demand highest, and how do data-quality rules affect the records used for analysis?*
+
+The complete analysis was successfully executed on a single computer using Apache Spark's local execution mode.
+
+## 2. Key Achievements
+
+| Metric | Result |
+|---|---:|
+| Total taxi records processed | **9,554,778** |
+| Valid records retained | **9,232,808** |
+| Records rejected | **321,970** |
+| Data rejection rate | **3.37%** |
+| Period analyzed | January–March 2024 |
+| Parquet files processed | 3 |
+| Combined Parquet file size | 160.39 MB |
+| Analytical charts generated | 4 |
+| Automated tests | **5 passed** |
+
+These results come from processing the actual NYC TLC dataset using Spark, rather than the synthetic data used for testing.
+
+The data-validation rules are project assumptions, and rejected records do not necessarily indicate fraudulent trips.
+
+---
+
+## 3. Data Processing Architecture
+
+The project follows a structured data engineering pipeline.
 
 ```text
-Official NYC TLC data (Parquet trip files + CSV taxi-zone lookup)
-                            |
-                            v
-                 Spark DataFrame ingestion
-                            |
-                            v
-            Validation & data-quality metrics
-                            |
-                            v
-            Clean trip data + lookup-table join
-                            |
-                            v
-      Spark groupBy / avg / count / sum aggregations
-                            |
-                            v
-       Small results collected to the driver computer
-                            |
-                            v
-     CSV summaries + JSON evidence + charts + FINDINGS.md
+      Official NYC TLC Dataset
+                 |
+        +--------+--------+
+        |                 |
+   Parquet Files      CSV Zone Lookup
+   (Taxi Trips)       (Location Data)
+        |                 |
+        +--------+--------+
+                 |
+                 v
+       Spark DataFrame Ingestion
+                 |
+                 v
+       Data Quality Validation
+                 |
+                 v
+        Data Cleaning & Filtering
+                 |
+                 v
+       Join Taxi and Zone Data
+                 |
+                 v
+      Spark DataFrame Aggregations
+                 |
+                 v
+        CSV and JSON Reports
+                 |
+                 v
+        Matplotlib Visualizations
+                 |
+                 v
+         GitHub Portfolio
 ```
 
-**In cluster mode**, the separate Spark master service allocates resources. **The driver** runs on the submitting teammate's computer, and executors run on the worker computers.
+Apache Spark performs the large-scale transformations and aggregations. Only the small aggregated results are exported for reporting and visualization.
 
-## What you can demonstrate
+## 4. Big Data V's Demonstrated
 
-| Big Data V | Evidence produced | Real vs simulated |
-| --- | --- | --- |
-| **Volume** | Input bytes, file count, and actual records processed | Real TLC data |
-| **Variety** | Taxi records in Parquet joined to the taxi-zone lookup in CSV | Real TLC data |
-| **Veracity** | Rows missing fields / with negative or zero distance, charge, invalid duration, etc. | Measured, rules are assumptions |
-| **Value** | Busiest pickup hour/borough, charted trip patterns, average total charges | Calculated from data |
-| **Variability** | Hourly, weekday and month-to-month changes | Measured patterns (more months strengthen this) |
-| **Velocity (optional)** | File-based historical microbatch replay using Structured Streaming | **Simulated**, not live ingestion |
+| Big Data V | Implementation |
+|---|---|
+| **Volume** | Processed over 9.55 million taxi records across three monthly datasets |
+| **Variety** | Combined Parquet trip records with a CSV taxi-zone lookup |
+| **Veracity** | Identified missing and invalid records using data-quality rules |
+| **Value** | Extracted demand patterns and average charge statistics |
+| **Variability** | Compared demand across hours, weekdays, and months |
+| **Velocity (Optional)** | Includes an experimental file-based Structured Streaming replay |
 
-Your instructor may use a different definition of the V's: confirm that **Variability** is accepted before claiming it as a separate V. Visualizations are supporting evidence, not automatically an additional V.
+The five principal dimensions are demonstrated through the completed batch analysis.
 
-## Quick start — no cluster required (recommended FIRST)
+The optional Velocity demonstration uses simulated historical data, not a live taxi data stream.
 
-**Prerequisites:** Java 17, Python 3.10, Spark 3.5.3 (same combination already tested on the original Windows worker). `python -m pip install -r requirements.txt` installs Python dependencies. Install the Spark 3.5.3 binary distribution separately to `C:\Spark\spark-3.5.3-bin-hadoop3` (or edit the batch files).
+---
 
-### A. Test the code on synthetic sample data (no downloads)
+## 5. Data Cleaning and Validation
 
-Unzip the whole repository to **`C:\spark_v_project`**. From Command Prompt:
+Real-world data often contains missing values, invalid measurements, and inconsistent records.
+
+This project applies validation rules to identify records that could affect analytical results.
+
+### Data Quality Results
+
+| Quality metric | Records |
+|---|---:|
+| Total records | 9,554,778 |
+| Valid records | 9,232,808 |
+| Rejected records | 321,970 |
+| Invalid trip distance | 215,764 |
+| Invalid charges | 117,187 |
+| Invalid trip duration | 2,801 |
+| Records outside selected months | 21 |
+| Missing timestamps | 0 |
+| Missing pickup-zone IDs | 0 |
+
+Individual issue counts may overlap. Each rejected record is counted only once in the total rejection figure.
+
+The complete quality report is available in [quality_report.json](docs/results/quality_report.json).
+
+---
+
+## 6. Exploratory Data Analysis and Findings
+
+### 6.1 Monthly Taxi Demand
+
+The analysis compares valid Yellow Taxi trips across January, February, and March 2024.
+
+| Month | Valid trips | Average distance (miles) | Average total charge (USD) |
+|---|---:|---:|---:|
+| January | 2,871,902 | 3.73 | $27.33 |
+| February | 2,906,302 | 3.96 | $27.20 |
+| March | 3,454,604 | 4.64 | $27.76 |
+
+**Finding:** March recorded approximately 20.3% more valid taxi trips than January.
+
+This demonstrates that trip demand varied across the selected months. The difference does not, by itself, establish its cause.
+
+![Monthly Taxi Demand](docs/results/charts/monthly_demand.png)
+
+### 6.2 Hourly Taxi Demand
+
+The project calculates taxi pickup frequency across all 24 hours of the day.
+
+This analysis helps identify high-demand periods and variations in passenger activity.
+
+![Hourly Taxi Demand](docs/results/charts/hourly_demand.png)
+
+### 6.3 Weekday Taxi Demand
+
+Taxi trips are grouped by weekday to compare demand patterns throughout the week.
+
+![Weekday Taxi Demand](docs/results/charts/weekday_demand.png)
+
+Weekday totals represent the number of trips across the selected period, rather than the average number per individual weekday.
+
+### 6.4 Borough-Level Demand
+
+Taxi-trip records are joined with the NYC taxi-zone lookup dataset to identify pickup locations.
+
+This demonstrates how combining datasets can produce geographically meaningful results.
+
+![Borough Taxi Demand](docs/results/charts/borough_demand.png)
+
+The pipeline also generates a list of the top 15 taxi pickup zones.
+
+Detailed results are available in [docs/results](docs/results/).
+
+---
+
+## 7. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python 3.10 | Programming language |
+| Apache Spark 3.5.3 | Large-scale data processing |
+| PySpark | Python interface to Apache Spark |
+| Spark DataFrames | Filtering, joins, and aggregations |
+| Spark SQL functions | Counts, averages, sums, date transformations |
+| Pandas | Working with small aggregated datasets |
+| Matplotlib | Data visualization |
+| Pytest | Automated testing |
+| Git and GitHub | Version control and project documentation |
+
+---
+
+## 8. How to Run the Project
+
+The following instructions use Windows Command Prompt. Git Bash can also be used for Git operations.
+
+### Step 1 — Clone the repository
+
+```bash
+git clone https://github.com/paulAnirban12/nyc-taxi-bigdata-analytics-pyspark.git
+```
+
+For the provided Windows batch files, place the project at:
+
+```text
+C:\spark_v_project
+```
+
+### Step 2 — Install requirements
+
+Install Java 17, Python 3.10, and Apache Spark 3.5.3.
+
+The batch scripts expect the Spark installation at:
+
+```text
+C:\Spark\spark-3.5.3-bin-hadoop3
+```
+
+Install the Python dependencies:
 
 ```cmd
 cd /d C:\spark_v_project
 python -m pip install -r requirements.txt
+```
+
+### Step 3 — Run the sample analysis
+
+Before downloading the full dataset, test the pipeline using the synthetic sample:
+
+```cmd
 windows\00_RUN_LOCAL_SAMPLE.bat
 ```
 
-The batch file generates 12 **synthetic** trips (6 accepted, 6 rejected) and runs Spark locally; output is in `outputs\sample\`.
+This generates 12 sample records and tests the data-validation and analysis pipeline.
 
-Do not present sample trip counts as real NYC findings.
+The sample dataset is intended only for testing.
 
-### B. Download official January 2024 TLC trips
-
-```cmd
-cd /d C:\spark_v_project
-python scripts\download_data.py --months 2024-01
-python scripts\check_data.py
-windows\01_RUN_LOCAL_REAL.bat
-```
-
-Expected files appear under `outputs\real\` after a successful run. Their numerical values come from your data, not hard-coded estimates.
-
-To increase **Volume** and support month-to-month **Variability**, run on ALL machines:
+### Step 4 — Download the real NYC Taxi data
 
 ```cmd
 python scripts\download_data.py --months 2024-01 2024-02 2024-03
 ```
 
-Then rerun the local or cluster analysis. The analysis automatically detects the downloaded months.
+Verify the downloaded files:
 
-### C. Connect the real master–worker cluster
+```cmd
+python scripts\check_data.py
+```
 
-**Read [docs/CLUSTER_SETUP.md](docs/CLUSTER_SETUP.md) before starting.**
+The official datasets are downloaded into:
 
-1. Place **the repository at exactly `C:\spark_v_project` on every Windows PC** (master and workers).
-2. Download the **same** monthly files into `C:\spark_v_project\data\raw` on every PC; compare SHA256 hashes from `python scripts\check_data.py`.
-3. On a **trusted and mutually reachable private network**, run `windows\02_START_MASTER.bat` on the master PC; keep it open.
-4. Run `windows\03_START_WORKER.bat` on each worker; enter current IPs; keep these terminals open.
-5. Check the master dashboard at `http://MASTER_IP:8080` and confirm each worker is **ALIVE**.
-6. On the master PC, open a NEW Command Prompt and run `windows\04_RUN_CLUSTER.bat`. The driver runs here (client mode), while worker executors process the input data.
-7. Take screenshots of the dashboard's application, executors and completed tasks. Start with 2 total cores; for two 2-core workers, rerun the batch file with **4 total cores** to demonstrate tasks running on both workers.
+```text
+data\raw\
+```
 
-**Why mirror data?** This simple classroom project uses local `file:///` storage rather than HDFS. Every worker must be able to read exactly the same absolute file paths. Spark does *not* automatically copy a local Parquet dataset from the master to every executor. This is a learning shortcut, not a production data architecture.
+The raw datasets are excluded from GitHub to keep the repository lightweight.
 
-**Important firewall note:** registration on port 7077 is not enough for a real job. Worker machines must connect back to driver port 40000; block-manager communication (configured around 40001) must also be permitted between participating machines. Do not expose Spark to the public internet. University Wi-Fi may isolate devices.
+### Step 5 — Run the Spark analysis
 
-### D. Build the graphs and auto-generated findings
+```cmd
+windows\01_RUN_LOCAL_REAL.bat
+```
+
+This runs the analysis using Spark in local mode.
+
+The main outputs are saved in:
+
+```text
+outputs\real\
+```
+
+### Step 6 — Generate visualizations
 
 ```cmd
 python scripts\plot_results.py --mode real
+```
+
+The charts are saved under:
+
+```text
+outputs\real\charts\
+```
+
+### Step 7 — Generate findings
+
+```cmd
 python scripts\write_findings.py --mode real
 ```
 
-For GitHub portfolio evidence, after validating a **real-data** run use `python scripts\publish_results.py --confirm-real` to copy small charts and summaries into `docs/results/` (tracked by Git).
+This generates a findings report based on the calculated results.
 
-Then review `outputs\real\FINDINGS.md` and replace the **Interpretation** prompts with your own conclusions. Screenshots and report figures can be included in your submission; keep the big input data out of GitHub.
-
-### E. Optional historical Velocity simulation
-
-```cmd
-windows\05_RUN_VELOCITY_DEMO.bat
-```
-
-Reads small synthetic trip records through Spark **Structured Streaming** in file-based microbatches. The output is `outputs\velocity_microbatches.csv`. This is an optional proof of a streaming API, **not evidence of actual real-time taxi ingestion**. Run the core pipeline first.
-
-## Where to look
-
-```text
-nyc-taxi-spark-bigdata/
-├── README.md                         # Start here
-├── requirements.txt, LICENSE, .gitignore
-├── scripts/
-│   ├── download_data.py              # Get official TLC monthly files
-│   ├── generate_sample.py            # Create offline synthetic fixture
-│   ├── analyze.py                    # Spark cleaning, joins and V metrics
-│   ├── plot_results.py               # CSV summaries -> 4 PNG charts
-│   ├── write_findings.py             # Calculated findings template
-│   ├── publish_results.py            # Copy small REAL outputs for GitHub
-│   ├── check_environment.py          # Verify versions and paths
-│   ├── check_data.py                 # Check worker data hashes
-│   └── velocity_replay.py            # OPTIONAL simulated streaming
-├── windows/
-│   ├── 00_RUN_LOCAL_SAMPLE.bat
-│   ├── 01_RUN_LOCAL_REAL.bat
-│   ├── 02_START_MASTER.bat
-│   ├── 03_START_WORKER.bat
-│   ├── 04_RUN_CLUSTER.bat
-│   └── 05_RUN_VELOCITY_DEMO.bat
-├── data/raw/                         # Official input files (ignored by Git)
-├── data/sample/                      # Generated test files (ignored by Git)
-├── outputs/                          # Generated results/graphs (ignored by Git)
-├── notebooks/01_guided_analysis.ipynb
-├── START_HERE.txt                     # Shortest setup guide
-├── tests/
-└── docs/
-    ├── results/                       # Empty until actual real-data run
-    ├── CLUSTER_SETUP.md
-    ├── BIG_DATA_V_MATRIX.md
-    ├── REPORT_TEMPLATE.md
-    ├── PRESENTATION_OUTLINE.md
-    └── GITHUB_UPLOAD.md
-```
-
-## What the main analysis outputs
-
-| Output | Purpose |
-| --- | --- |
-| `quality_report.json` | Original/valid/rejected row counts and per-check counts |
-| `v_evidence.json` | Traceable evidence for every V + Spark master/version |
-| `monthly_summary.csv` | Monthly counts and average/sum of total charges |
-| `hourly_demand.csv` | Trips by pickup hour |
-| `weekday_demand.csv` | Trips by weekday |
-| `borough_demand.csv` | Trips by pickup borough via Parquet–CSV join |
-| `top_15_pickup_zones.csv` | Most frequent pickup zones |
-| `charts/*.png` | Four charts from **aggregated** results only |
-| `FINDINGS.md` | Generated report stub with real measured counts |
-
-## Run code quality checks
+### Step 8 — Run automated tests
 
 ```cmd
 python -m pytest -q
 ```
 
-The pure Python tests work without Spark. Spark integration tests require Java, PySpark, and the generated sample data. In GitHub Actions, we run syntax and pure-unit checks; do not mistake this for verified multi-machine execution.
+In the tested local environment, all five automated tests passed.
 
-## Important limitations
+### Step 9 — Prepare results for GitHub
 
-- The input dataset is historical (January 2024 onward); results are not predictions or causality.
-- TLC values may contain outliers and errors. Our rules remove *nonpositive* trip distances and total amounts, invalid/missing times and zone IDs, nonpositive durations, and pickup months outside the selected files. Report how many records these assumptions exclude.
-- The **number of records** and chart values are generated by a real Spark run; we do not invent results.
-- Mirrored local data is a temporary alternative to a distributed filesystem; it costs duplicate storage and can fail if filenames, paths, or hashes differ.
-- The sample dataset is synthetic; the Velocity replay is simulated.
-- An **ALIVE** worker is only a registration test. Confirm actual task execution via application/executor logs before claiming distributed execution.
+After verifying the real-data output:
 
-## Official references
+```cmd
+python scripts\publish_results.py --confirm-real
+```
 
-- [NYC TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
-- [TLC Yellow Taxi data dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf)
-- [Apache Spark 3.5.3 standalone mode](https://dlcdn.apache.org/spark/docs/3.5.3/spark-standalone.html)
-- [Apache Spark 3.5.3 documentation](https://spark.apache.org/docs/3.5.3/)
+This copies selected charts and reports into the tracked `docs/results/` folder.
 
-## License
+---
 
-MIT for the project's code (see `LICENSE`). Official NYC TLC records are **not redistributed** in this repository; download them from the city using the script.
+## 9. Repository Structure
+
+```text
+nyc-taxi-bigdata-analytics-pyspark/
+|
+|-- README.md
+|-- requirements.txt
+|-- LICENSE
+|-- .gitignore
+|
+|-- scripts/
+|   |-- download_data.py
+|   |-- check_data.py
+|   |-- generate_sample.py
+|   |-- analyze.py
+|   |-- plot_results.py
+|   |-- write_findings.py
+|   |-- publish_results.py
+|   |-- check_environment.py
+|   |-- velocity_replay.py
+|
+|-- notebooks/
+|   |-- 01_guided_analysis.ipynb
+|
+|-- tests/
+|   |-- test_pure.py
+|   |-- test_spark_pipeline.py
+|
+|-- windows/
+|   |-- 00_RUN_LOCAL_SAMPLE.bat
+|   |-- 01_RUN_LOCAL_REAL.bat
+|   |-- 02_START_MASTER.bat
+|   |-- 03_START_WORKER.bat
+|   |-- 04_RUN_CLUSTER.bat
+|   |-- 05_RUN_VELOCITY_DEMO.bat
+|
+|-- docs/
+|   |-- results/
+|   |   |-- quality_report.json
+|   |   |-- v_evidence.json
+|   |   |-- monthly_summary.csv
+|   |   |-- hourly_demand.csv
+|   |   |-- weekday_demand.csv
+|   |   |-- borough_demand.csv
+|   |   |-- top_15_pickup_zones.csv
+|   |   |-- charts/
+|   |
+|   |-- BIG_DATA_V_MATRIX.md
+|   |-- CLUSTER_SETUP.md
+|   |-- REPORT_TEMPLATE.md
+|   |-- PRESENTATION_OUTLINE.md
+|   |-- GITHUB_UPLOAD.md
+|
+|-- data/
+|   |-- raw/
+|   |-- sample/
+|
+|-- outputs/
+|
+|-- .github/
+    |-- workflows/
+        |-- validation.yml
+```
+
+## 10. Code Quality and Reproducibility
+
+The repository includes automated tests covering Python functions and the Spark data-processing pipeline.
+
+During local testing:
+
+```text
+5 passed in 21.16s
+```
+
+The project also contains a GitHub Actions workflow for automated checks.
+
+Raw datasets are excluded through `.gitignore`. The data downloader and analysis scripts allow the results to be reproduced using the original open-data source.
+
+---
+
+## 11. Optional Extensions
+
+### Multi-Computer Spark Cluster
+
+The repository includes Windows master–worker scripts for future experiments with Spark standalone cluster mode.
+
+These scripts are provided as an optional extension.
+
+The published analytical results were generated on one computer using `local[2]`, and no multi-computer performance improvement is claimed.
+
+### Simulated Streaming
+
+The repository also includes an optional Spark Structured Streaming example.
+
+```cmd
+windows\05_RUN_VELOCITY_DEMO.bat
+```
+
+This uses synthetic file-based micro-batches to demonstrate streaming concepts.
+
+It is not a live NYC taxi streaming system and is not included in the reported batch-analysis results.
+
+---
+
+## 12. Project Limitations
+
+- The analysis uses historical Yellow Taxi trip records from January–March 2024.
+- The results do not represent all transportation or ride-hailing services in New York City.
+- The project does not predict future taxi demand.
+- Data-validation rules may exclude legitimate edge cases.
+- Month-to-month trip counts are not adjusted for differences in the number of calendar days.
+- Average total charges are not equivalent to driver earnings or profit.
+- The analysis was executed using Spark local mode, not a verified multi-computer cluster.
+- The optional Velocity implementation demonstrates simulated streaming rather than live data ingestion.
+
+---
+
+## 13. Future Improvements
+
+Potential enhancements include:
+
+- Expanding the analysis to a full year of NYC Taxi data.
+- Implementing demand forecasting using Spark MLlib.
+- Building an interactive dashboard with Streamlit or Power BI.
+- Adding geospatial visualizations of pickup locations.
+- Benchmarking Spark performance under different local configurations.
+- Experimenting with distributed execution across multiple computers.
+- Integrating an actual streaming source for near-real-time processing.
+
+---
+
+## 14. References
+
+- [NYC Taxi and Limousine Commission — Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
+- [NYC TLC Yellow Taxi Data Dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf)
+- [Apache Spark 3.5.3 Documentation](https://spark.apache.org/docs/3.5.3/)
+- [Apache Spark Standalone Cluster Documentation](https://spark.apache.org/docs/3.5.3/spark-standalone.html)
+
+---
+
+## 15. License
+
+This project's code is available under the [MIT License](LICENSE).
+
+The official NYC TLC datasets are not redistributed in this repository and must be downloaded separately from the original data provider.
