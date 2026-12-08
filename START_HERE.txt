@@ -1,0 +1,38 @@
+NYC TAXI BIG DATA V's - FAST START (Windows)
+===========================================
+
+ONE-TIME:
+  1) Extract this entire ZIP to C:\spark_v_project
+  2) Verify Spark installed at C:\Spark\spark-3.5.3-bin-hadoop3
+  3) Open CMD, then:
+       cd /d C:\spark_v_project
+       python -m pip install -r requirements.txt
+
+FIRST SUCCESSFUL TEST (NO INTERNET OR MASTER NEEDED):
+       windows\00_RUN_LOCAL_SAMPLE.bat
+
+   Expect outputs\sample\quality_report.json; this is SYNTHETIC TEST DATA.
+
+REAL DATA (MASTER OR LOCAL MACHINE):
+       python scripts\download_data.py --months 2024-01
+       windows\01_RUN_LOCAL_REAL.bat
+
+REAL MULTI-COMPUTER CLUSTER:
+   See docs\CLUSTER_SETUP.md. Every PC needs the identical
+   project path and official data files.
+   MASTER: windows\02_START_MASTER.bat
+   EACH WORKER: windows\03_START_WORKER.bat
+   MASTER AFTER WORKERS ALIVE: windows\04_RUN_CLUSTER.bat
+
+OPTIONAL STREAMING DEMO:
+       windows\05_RUN_VELOCITY_DEMO.bat
+   This is a HISTORICAL/SYNTHETIC replay, NOT live data.
+
+GITHUB:
+   Check docs\GITHUB_UPLOAD.md.
+   .gitignore excludes raw Parquet and temporary generated output.
+   To include selected real graphs + summaries in GitHub, after a real run:
+       python scripts\publish_results.py --confirm-real
+
+Do not claim the project was run on the cluster until master +
+worker dashboard AND executor-task evidence confirm real execution.

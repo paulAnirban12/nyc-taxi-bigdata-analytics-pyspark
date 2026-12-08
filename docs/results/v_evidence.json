@@ -1,0 +1,50 @@
+{
+  "generated_utc": "2026-12-07T22:45:57.125923+00:00",
+  "source_type": "NYC TLC Yellow Taxi trips (historical)",
+  "spark_master": "local[2]",
+  "spark_version": "3.5.3",
+  "processing_seconds_approx": 69.5,
+  "volume": {
+    "record_count": 9554778,
+    "source_files": [
+      "yellow_tripdata_2024-01.parquet",
+      "yellow_tripdata_2024-02.parquet",
+      "yellow_tripdata_2024-03.parquet"
+    ],
+    "trip_file_bytes": 160389205
+  },
+  "variety": {
+    "trip_format": "Parquet",
+    "lookup_format": "CSV",
+    "joined_on": "PULocationID = LocationID"
+  },
+  "veracity": {
+    "invalid_records": 321970,
+    "valid_records": 9232808,
+    "reject_rate_percent": 3.37,
+    "rules": [
+      "missing_timestamp",
+      "invalid_distance",
+      "invalid_charge",
+      "invalid_duration",
+      "missing_pickup_zone",
+      "outside_selected_months"
+    ]
+  },
+  "value": {
+    "peak_hour": 18,
+    "busiest_borough": "Manhattan"
+  },
+  "variability": {
+    "hourly_buckets": 24,
+    "weekday_buckets": 7,
+    "monthly_buckets": 3
+  },
+  "velocity": "Not demonstrated by the batch job; run optional historical file-replay separately. NOT live streaming.",
+  "limitations": [
+    "Historical records, not a current demand forecast",
+    "Local mirrored files are not a distributed filesystem",
+    "Validation rules are simplifying assumptions",
+    "Taxi-zone names depend on the official lookup"
+  ]
+}

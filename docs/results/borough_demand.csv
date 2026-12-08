@@ -1,0 +1,9 @@
+borough_name,trips,avg_charge_usd
+Manhattan,8301533,23.06
+Queens,790895,72.53
+Brooklyn,87350,32.45
+Unknown,29315,28.06
+Bronx,21190,35.41
+N/A,2162,75.93
+EWR,183,96.84
+Staten Island,180,49.35

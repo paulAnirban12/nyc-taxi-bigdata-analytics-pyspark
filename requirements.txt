@@ -1,0 +1,7 @@
+# Tested target environment: Python 3.10.11, Java 17, Spark/PySpark 3.5.3
+pyspark==3.5.3
+numpy==1.26.4
+pandas==2.0.3
+matplotlib>=3.7,<3.10
+pytest>=7.4,<9
+# Apache Spark binaries are installed separately on each machine.
